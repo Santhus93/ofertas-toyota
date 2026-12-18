@@ -132,7 +132,7 @@
   </header>
 
   <div class="banner">
-    <h1>CONDIÇOES ESPECIAIS DE ESTOQUE</h1>
+    <h1>CONDIÇÕES ESPECIAIS DE ESTOQUE</h1>
     <p>Veículos com preço final e cortesias inclusas. Consulte a filial onde o veículo está.</p>
   </div>
 
@@ -162,14 +162,14 @@
    Obs.: login apenas visual (dados ficam no próprio HTML).
    ========================================================= */
 const USUARIOS = [
-  { usuario: "vendedor", senha: "toyota2026",  nome: "Vendedor" },
-  { usuario: "gerente",  senha: "gerente2026", nome: "Gerente"  }
+  { usuario: "vendedor", senha: "toyota2026", nome: "Vendedor" },
+  { usuario: "gerente", senha: "gerente2026", nome: "Gerente" }
 ];
 
 /* =========================================================
    VEÍCULOS
    Ordem: FILIAL | MODELO | FAB/MOD | COR | CHASSI | PLACA | PREÇO | CORTESIAS | STATUS
-   STATUS: "DISPONIVEL" ou "VENDIDO"  (vendido aparece riscado / indisponível)
+   STATUS: "DISPONIVEL" ou "VENDIDO" / "INDISPONIVEL" (aparece riscado)
    ========================================================= */
 const DADOS = [
   ["KRM TAGUATINGA","HILUX CD DSL 4X4 SRV AT","26/26","040 BRANCO POLAR","8AJBA3CD1T8013785","UJG3G12",262990,"Emplacado + IPVA 2026","DISPONIVEL"],
@@ -211,6 +211,9 @@ const DADOS = [
 ];
 
 /* ===================== PREPARAÇÃO ===================== */
+// Qualquer um destes valores deixa o card riscado
+const STATUS_INDISPONIVEL = ["VENDIDO", "INDISPONIVEL"];
+
 function familiaDe(modelo){
   const m = String(modelo).toUpperCase();
   if (m.includes("HILUX")) return "HILUX";
@@ -232,7 +235,7 @@ const VEICULOS = DADOS.map(v => {
   return {
     filial:v[0], modelo:v[1], fabMod:v[2], cor:v[3], chassi:v[4], placa:v[5],
     preco:precoNum(v[6]), cortesia:v[7] || "", status,
-    vendido: status === "VENDIDO",
+    vendido: STATUS_INDISPONIVEL.includes(status),
     familia: familiaDe(v[1])
   };
 });
@@ -277,8 +280,8 @@ function popularSelect(id, valores){
   });
 }
 popularSelect("fModelo", VEICULOS.map(v => v.modelo));
-popularSelect("fCor",    VEICULOS.map(v => v.cor));
-popularSelect("fFilial",  VEICULOS.map(v => v.filial));
+popularSelect("fCor", VEICULOS.map(v => v.cor));
+popularSelect("fFilial", VEICULOS.map(v => v.filial));
 ["fBusca","fModelo","fCor","fFilial","fOrdem"].forEach(id => $(id).addEventListener("input", render));
 
 /* ===================== RENDER ===================== */
@@ -299,8 +302,9 @@ function render(){
     modelo:(a,b)=>a.modelo.localeCompare(b.modelo),
     filial:(a,b)=>a.filial.localeCompare(b.filial)
   };
+  const comparar = ordenadores[ord];
   // Disponíveis primeiro, vendidos sempre no final
-  lista.sort((a,b) => (a.vendido - b.vendido) || ordenadores[ord](a,b));
+  lista.sort((a,b) => (a.vendido - b.vendido) || comparar(a,b));
 
   const disp = lista.filter(v => !v.vendido), vend = lista.length - disp.length;
   $("resumo").innerHTML = `<b>${disp.length}</b> disponível(is)` +
